@@ -52,7 +52,7 @@ SELECT '今日指标', '完成分类次数', COUNT(*) FILTER (
 )::text FROM today
 
 UNION ALL
-SELECT '今日指标', '独立会话数（session 总数）', COUNT(DISTINCT session_id)::text FROM today
+SELECT '今日指标', '独立访客数（localStorage 编号）', COUNT(DISTINCT session_id)::text FROM today
 
 ORDER BY 分组, 指标;
 

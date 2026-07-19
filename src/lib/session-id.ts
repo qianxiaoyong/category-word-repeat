@@ -1,4 +1,5 @@
-const SESSION_STORAGE_KEY = "category_word_repeat_session_id";
+const VISITOR_STORAGE_KEY = "category_word_repeat_visitor_id";
+const LEGACY_SESSION_STORAGE_KEY = "category_word_repeat_session_id";
 
 function createFallbackUuid(): string {
   return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (char) => {
@@ -8,7 +9,7 @@ function createFallbackUuid(): string {
   });
 }
 
-function createSessionId(): string {
+function createVisitorId(): string {
   if (
     typeof crypto !== "undefined" &&
     typeof crypto.randomUUID === "function"
@@ -22,21 +23,39 @@ function createSessionId(): string {
   return createFallbackUuid();
 }
 
+function readLegacySessionId(): string | null {
+  try {
+    return sessionStorage.getItem(LEGACY_SESSION_STORAGE_KEY);
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Returns a persistent anonymous visitor id stored in localStorage.
+ * It is still sent as sessionId to analytics for backward compatibility.
+ */
 export function getOrCreateSessionId(): string {
   if (typeof window === "undefined") {
     return "";
   }
 
   try {
-    const existing = sessionStorage.getItem(SESSION_STORAGE_KEY);
-    if (existing) {
-      return existing;
+    const existingVisitorId = localStorage.getItem(VISITOR_STORAGE_KEY);
+    if (existingVisitorId) {
+      return existingVisitorId;
     }
 
-    const sessionId = createSessionId();
-    sessionStorage.setItem(SESSION_STORAGE_KEY, sessionId);
-    return sessionId;
+    const legacySessionId = readLegacySessionId();
+    const visitorId = legacySessionId ?? createVisitorId();
+    localStorage.setItem(VISITOR_STORAGE_KEY, visitorId);
+
+    if (legacySessionId) {
+      sessionStorage.removeItem(LEGACY_SESSION_STORAGE_KEY);
+    }
+
+    return visitorId;
   } catch {
-    return createSessionId();
+    return createVisitorId();
   }
 }
