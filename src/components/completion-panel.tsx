@@ -6,12 +6,32 @@ import type { LearningSessionState } from "@/types/analytics";
 import { trackEventSafe } from "@/lib/track-event-safe";
 import { clientConfig } from "@/lib/client-config";
 import { getStoredSource } from "@/lib/source-channel";
+import { getCategoryTheme } from "@/lib/category-theme";
 import { AppFooter } from "./app-footer";
+import { SessionRewardCards } from "./session-reward-cards";
 
 interface CompletionPanelProps {
   category: WordCategory;
   sessionState: LearningSessionState;
   sessionId: string;
+}
+
+interface StatCardProps {
+  value: number;
+  label: string;
+  accentLight: string;
+}
+
+function StatCard({ value, label, accentLight }: StatCardProps) {
+  return (
+    <div
+      className="rounded-xl px-3 py-2.5 text-center ring-1 ring-slate-100"
+      style={{ backgroundColor: accentLight }}
+    >
+      <p className="text-xl font-bold text-slate-900">{value}</p>
+      <p className="mt-0.5 text-xs text-slate-500">{label}</p>
+    </div>
+  );
 }
 
 export function CompletionPanel({
@@ -20,6 +40,7 @@ export function CompletionPanel({
 }: CompletionPanelProps) {
   const signupUrl = clientConfig.signupUrl;
   const source = getStoredSource();
+  const theme = getCategoryTheme(category.slug);
   const viewedCount = sessionState.viewedWordIds.length;
 
   const handleSignupClick = () => {
@@ -39,21 +60,59 @@ export function CompletionPanel({
     window.location.href = url.toString();
   };
 
+  const handleRewardView = (wordId: string) => {
+    trackEventSafe({
+      eventName: "reward_view",
+      pagePath: `/learn/${category.slug}`,
+      categorySlug: category.slug,
+      wordId,
+      wordIndex: category.words.findIndex((word) => word.id === wordId),
+    });
+  };
+
   return (
-    <section className="mobile-shell flex h-full flex-col justify-between gap-2 overflow-hidden rounded-xl bg-white p-3 shadow-sm ring-1 ring-slate-100">
-      <div>
-        <h2 className="text-lg font-bold text-slate-900">
-          完成{category.nameZh}分类
+    <section className="mobile-shell flex h-full flex-col gap-2 overflow-hidden">
+      <div
+        className="card-soft shrink-0 p-4 text-center"
+        style={{
+          background: `linear-gradient(180deg, ${theme.accentLight} 0%, #ffffff 100%)`,
+        }}
+      >
+        <p className="text-3xl" aria-hidden="true">
+          🎉
+        </p>
+        <h2 className="mt-1 text-lg font-bold text-slate-900">
+          太棒了！完成{category.nameZh}分类
         </h2>
-        <ul className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-sm text-slate-600">
-          <li>看过 {viewedCount} 词</li>
-          <li>原音 {sessionState.audioPlayCount} 次</li>
-          <li>录音 {sessionState.recordingStartCount} 次</li>
-          <li>回放 {sessionState.recordingPlaybackCount} 次</li>
-        </ul>
+        <p className="mt-1 text-sm text-slate-500">继续加油，开口读更有自信</p>
       </div>
 
-      <div className="flex shrink-0 flex-col gap-1.5">
+      <SessionRewardCards
+        category={category}
+        unlockedRewardWordIds={sessionState.unlockedRewardWordIds}
+        onRewardView={handleRewardView}
+      />
+
+      <div className="grid min-h-0 flex-1 grid-cols-2 content-center gap-2 px-0.5">
+        <StatCard value={viewedCount} label="看过单词" accentLight={theme.accentLight} />
+        <StatCard
+          value={sessionState.audioPlayCount}
+          label="听原音"
+          accentLight={theme.accentLight}
+        />
+        <StatCard
+          value={sessionState.recordingStartCount}
+          label="录音次数"
+          accentLight={theme.accentLight}
+        />
+        <StatCard
+          value={sessionState.recordingPlaybackCount}
+          label="回放次数"
+          accentLight={theme.accentLight}
+        />
+      </div>
+
+      <div className="flex shrink-0 flex-col gap-2">
         <Link href="/" className="btn-compact btn-compact-outline">
           再选一个分类
         </Link>

@@ -45,6 +45,9 @@ describe("content integrity", () => {
         expect(word.translationZh.length).toBeGreaterThan(0);
         expect(word.imagePath.length).toBeGreaterThan(0);
         expect(word.audioPath.length).toBeGreaterThan(0);
+        if (word.rewardCardImagePath) {
+          expect(word.rewardCardImagePath.length).toBeGreaterThan(0);
+        }
       }
     }
   });
@@ -60,6 +63,9 @@ describe("content integrity", () => {
       for (const word of category.words) {
         expect(existsSync(join(publicRoot, word.imagePath))).toBe(true);
         expect(existsSync(join(publicRoot, word.audioPath))).toBe(true);
+        if (word.rewardCardImagePath) {
+          expect(existsSync(join(publicRoot, word.rewardCardImagePath))).toBe(true);
+        }
       }
     }
   });

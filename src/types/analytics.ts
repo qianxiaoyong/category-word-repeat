@@ -10,6 +10,8 @@ export const ANALYTICS_EVENT_NAMES = [
   "word_next",
   "category_complete",
   "signup_click",
+  "reward_unlock",
+  "reward_view",
 ] as const;
 
 export type AnalyticsEventName = (typeof ANALYTICS_EVENT_NAMES)[number];
@@ -29,6 +31,7 @@ export interface LearningSessionState {
   categorySlug: string;
   currentWordIndex: number;
   viewedWordIds: string[];
+  unlockedRewardWordIds: string[];
   audioPlayCount: number;
   recordingStartCount: number;
   recordingPlaybackCount: number;

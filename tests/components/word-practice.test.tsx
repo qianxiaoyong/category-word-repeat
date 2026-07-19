@@ -37,6 +37,13 @@ vi.mock("@/lib/session-id", () => ({
   getOrCreateSessionId: () => "00000000-0000-4000-8000-000000000001",
 }));
 
+async function continueFromReward(user: ReturnType<typeof userEvent.setup>) {
+  const continueButton = screen.queryByRole("button", { name: "继续学习" });
+  if (continueButton) {
+    await user.click(continueButton);
+  }
+}
+
 describe("WordPractice", () => {
   const category = getCategoryBySlug("fruits")!;
 
@@ -48,7 +55,17 @@ describe("WordPractice", () => {
     expect(screen.getByText("上一个")).toBeInTheDocument();
 
     await user.click(screen.getByRole("link", { name: "下一个" }));
+    await continueFromReward(user);
     expect(screen.getByText("banana")).toBeInTheDocument();
+  });
+
+  it("shows reward modal when advancing to the next word", async () => {
+    const user = userEvent.setup();
+    render(<WordPractice category={category} />);
+
+    await user.click(screen.getByRole("link", { name: "下一个" }));
+    expect(screen.getByText("恭喜获得单词图卡！")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "继续学习" })).toBeInTheDocument();
   });
 
   it("shows completion panel after finishing without recording", async () => {
@@ -57,10 +74,13 @@ describe("WordPractice", () => {
 
     for (let i = 0; i < category.words.length - 1; i += 1) {
       await user.click(screen.getByRole("link", { name: "下一个" }));
+      await continueFromReward(user);
     }
 
     await user.click(screen.getByRole("link", { name: "完成" }));
+    await continueFromReward(user);
     expect(screen.getByText(/完成水果分类/)).toBeInTheDocument();
+    expect(screen.getByText("本次获得图卡")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "再选一个分类" })).toBeInTheDocument();
   });
 

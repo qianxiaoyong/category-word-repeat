@@ -11,6 +11,7 @@ function createWords(
     translationZh: item.translationZh,
     imagePath: `/images/words/${categorySlug}/${item.textEn}.webp`,
     audioPath: `/audio/words/${categorySlug}/${item.textEn}.mp3`,
+    rewardCardImagePath: `/images/rewards/${categorySlug}/${item.textEn}.webp`,
     order: index + 1,
   }));
 }

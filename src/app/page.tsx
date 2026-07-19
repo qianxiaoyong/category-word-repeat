@@ -10,13 +10,16 @@ export default function HomePage() {
   const categories = getEnabledCategories();
 
   return (
-    <main className="mobile-shell mx-auto flex w-full max-w-md flex-col px-3 py-3">
+    <main className="mobile-shell mx-auto flex w-full max-w-md flex-col px-4 py-4">
       <PageViewTracker pagePath="/" />
-      <header className="shrink-0 pb-2 pt-1 text-center">
+      <header className="shrink-0 pb-3 pt-1 text-center">
+        <p className="text-2xl" aria-hidden="true">
+          🎤
+        </p>
         <h1 className="text-xl font-bold tracking-tight text-slate-900">
           {clientConfig.appName}
         </h1>
-        <p className="mt-0.5 text-xs text-slate-500">
+        <p className="mt-1 text-sm text-slate-500">
           选一个分类，看图、听词、开口读
         </p>
       </header>

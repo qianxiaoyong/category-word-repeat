@@ -6,6 +6,7 @@ export const wordItemSchema = z.object({
   translationZh: z.string().min(1),
   imagePath: z.string().startsWith("/"),
   audioPath: z.string().startsWith("/"),
+  rewardCardImagePath: z.string().startsWith("/").optional(),
   order: z.number().int().positive(),
 });
 

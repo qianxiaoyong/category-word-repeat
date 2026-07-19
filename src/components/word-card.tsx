@@ -3,20 +3,39 @@
 import Image from "next/image";
 import { useState } from "react";
 import type { WordItem } from "@/types/content";
+import type { CategoryTheme } from "@/lib/category-theme";
+import { getWordEmoji, isPlaceholderImage } from "@/lib/word-emoji";
 
 interface WordCardProps {
   word: WordItem;
+  theme: CategoryTheme;
 }
 
-export function WordCard({ word }: WordCardProps) {
-  const [imageError, setImageError] = useState(false);
+export function WordCard({ word, theme }: WordCardProps) {
+  const [showEmojiFallback, setShowEmojiFallback] = useState(false);
+  const wordEmoji = getWordEmoji(word.textEn);
+
+  const handleImageLoad = (event: React.SyntheticEvent<HTMLImageElement>) => {
+    const image = event.currentTarget;
+    if (isPlaceholderImage(image.naturalWidth, image.naturalHeight)) {
+      setShowEmojiFallback(true);
+    }
+  };
 
   return (
-    <article className="flex min-h-0 flex-1 flex-col items-center justify-center gap-1">
-      <div className="relative h-[min(28vh,9.5rem)] w-[min(28vh,9.5rem)] shrink-0 overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-slate-100">
-        {imageError ? (
-          <div className="flex h-full items-center justify-center text-xs text-slate-400">
-            暂无图片
+    <article className="flex min-h-0 flex-1 flex-col items-center justify-center gap-3 px-1">
+      <div
+        className="card-soft relative aspect-square w-[min(42vh,13rem)] shrink-0 overflow-hidden rounded-2xl border-l-4"
+        style={{
+          backgroundColor: theme.accentLight,
+          borderLeftColor: theme.accent,
+        }}
+      >
+        {showEmojiFallback ? (
+          <div className="flex h-full items-center justify-center">
+            <span className="text-[5.5rem] leading-none drop-shadow-sm" aria-hidden="true">
+              {wordEmoji}
+            </span>
           </div>
         ) : (
           <Image
@@ -24,16 +43,19 @@ export function WordCard({ word }: WordCardProps) {
             alt={word.textEn}
             fill
             className="pointer-events-none object-cover"
-            sizes="40vw"
-            onError={() => setImageError(true)}
+            sizes="50vw"
+            onLoad={handleImageLoad}
+            onError={() => setShowEmojiFallback(true)}
             priority
           />
         )}
       </div>
-      <h2 className="text-[1.75rem] font-bold leading-tight text-slate-900">
-        {word.textEn}
-      </h2>
-      <p className="text-base text-slate-600">{word.translationZh}</p>
+      <div className="text-center">
+        <h2 className="text-[2.125rem] font-bold leading-tight tracking-tight text-slate-900">
+          {word.textEn}
+        </h2>
+        <p className="mt-1 text-lg text-slate-500">{word.translationZh}</p>
+      </div>
     </article>
   );
 }

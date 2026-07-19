@@ -13,6 +13,7 @@ function createInitialState(
     categorySlug,
     currentWordIndex: initialWordIndex,
     viewedWordIds: [],
+    unlockedRewardWordIds: [],
     audioPlayCount: 0,
     recordingStartCount: 0,
     recordingPlaybackCount: 0,
@@ -50,6 +51,18 @@ export function useLearningSession(
       return {
         ...prev,
         viewedWordIds: [...prev.viewedWordIds, wordId],
+      };
+    });
+  }, []);
+
+  const unlockReward = useCallback((wordId: string) => {
+    setState((prev) => {
+      if (prev.unlockedRewardWordIds.includes(wordId)) {
+        return prev;
+      }
+      return {
+        ...prev,
+        unlockedRewardWordIds: [...prev.unlockedRewardWordIds, wordId],
       };
     });
   }, []);
@@ -119,6 +132,7 @@ export function useLearningSession(
     isFirstWord,
     isLastWord,
     markWordViewed,
+    unlockReward,
     incrementAudioPlay,
     incrementRecordingStart,
     incrementRecordingPlayback,

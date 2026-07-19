@@ -71,6 +71,7 @@ for (const category of categories) {
   writeAsset(category.cover, minimalWebp);
   for (const word of category.words) {
     writeAsset(`images/words/${category.slug}/${word}.webp`, minimalWebp);
+    writeAsset(`images/rewards/${category.slug}/${word}.webp`, minimalWebp);
     writeAsset(`audio/words/${category.slug}/${word}.mp3`, minimalMp3);
   }
 }

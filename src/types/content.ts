@@ -4,6 +4,7 @@ export interface WordItem {
   translationZh: string;
   imagePath: string;
   audioPath: string;
+  rewardCardImagePath?: string;
   order: number;
 }
 
