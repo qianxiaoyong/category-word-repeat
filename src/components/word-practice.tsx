@@ -10,6 +10,7 @@ import { useLearningSession } from "@/hooks/use-learning-session";
 import { trackEventSafe } from "@/lib/track-event-safe";
 import { getOrCreateSessionId } from "@/lib/session-id";
 import { getCategoryTheme } from "@/lib/category-theme";
+import { preloadImage } from "@/lib/preload-image";
 import { AppFooter } from "./app-footer";
 import { AudioPlayButton } from "./audio-play-button";
 import { CompletionPanel } from "./completion-panel";
@@ -164,6 +165,15 @@ export function WordPractice({
     recorder.clearRecording();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentWord.id]);
+
+  useEffect(() => {
+    preloadImage(currentWord.rewardCardImagePath);
+    preloadImage(category.words[state.currentWordIndex + 1]?.rewardCardImagePath);
+  }, [
+    category.words,
+    currentWord.rewardCardImagePath,
+    state.currentWordIndex,
+  ]);
 
   const handlePrevious = (event: React.MouseEvent<HTMLAnchorElement>) => {
     event.preventDefault();
